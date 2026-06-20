@@ -1,0 +1,79 @@
+# Full local stack: PostgreSQL + FastAPI backend + Streamlit dashboard.
+#
+# Quick start (no credentials needed - runs in demo mode):
+#   docker compose up --build
+#
+# Then open:
+#   Dashboard: http://localhost:8501
+#   API docs:  http://localhost:8000/docs
+#
+# In the dashboard's Home page, click "Load Demo Data Now" to seed mock
+# customers/orders/payments, the knowledge base, and run the 6 demo
+# conversation scenarios.
+#
+# To run against real RAG embeddings (sentence-transformers, local model,
+# no API key needed) and/or real Claude classification/tool-decision/
+# response generation, set DEMO_MODE=false and provide ANTHROPIC_API_KEY
+# below (or via a .env file - docker compose loads it automatically).
+# The embedding model is downloaded on first use into a named volume so
+# it persists across restarts instead of re-downloading every time.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: support_bot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Agentic Customer Support Workflow Bot"
+      ENV: production
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: postgresql://app:app@db:5432/support_bot
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-3}
+      RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.35}
+      INTENT_AUTO_THRESHOLD: ${INTENT_AUTO_THRESHOLD:-0.80}
+      INTENT_REVIEW_THRESHOLD: ${INTENT_REVIEW_THRESHOLD:-0.60}
+      HIGH_VALUE_REFUND_THRESHOLD: ${HIGH_VALUE_REFUND_THRESHOLD:-300}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-4-6}
+    volumes:
+      - model_cache:/app/.cache/huggingface
+    ports:
+      - "8000:8000"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      API_BASE_URL: http://backend:8000
+    ports:
+      - "8501:8501"
+
+volumes:
+  pgdata:
+  model_cache:

@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Python environments
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Local config and databases
+.env
+.env.*
+!.env.example
+app.db
+*.sqlite
+*.sqlite3
+
+# Local model/download/cache files
+.cache/
+.cache/huggingface/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

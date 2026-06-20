@@ -1,0 +1,22 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.9
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-dotenv==1.0.1
+
+# RAG / embeddings (real path; mock path needs none of these)
+sentence-transformers==3.2.1
+numpy==2.1.2
+
+# AI / structured output
+anthropic==0.39.0
+
+# Dashboard
+streamlit==1.39.0
+requests==2.32.3
+
+# Testing
+pytest==8.3.3
+httpx==0.27.2
