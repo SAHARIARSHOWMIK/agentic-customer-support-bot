@@ -1,32 +1,34 @@
-# Verification report
+# Verification Report
 
-Project: Agentic Customer Support Workflow Bot
+## Scope
 
-## Checks performed
+The uploaded `agentic-customer-support-bot` repository was upgraded in place to
+version 2.0 with a React/TypeScript operations console, expanded operational APIs,
+container/CI updates, refreshed documentation, and real application screenshots.
 
-- Project structure inspected.
-- Backend dependencies installed in the sandbox.
-- Test suite executed in demo mode with in-memory SQLite.
-- Backend started successfully with Uvicorn.
-- `/health` endpoint returned `status=ok`.
-- Demo seed endpoint created mock customers, orders, payments, policy documents, chunks, and demo conversations.
-- Streamlit dashboard started successfully.
-- Real dashboard/API screenshots captured from the running project.
-- GitHub Actions workflow updated with `PYTHONPATH` and Python 3.12.
-- `app/__init__.py` is present.
-- `.gitattributes` added to reduce Windows/GitHub line-ending problems.
-- Local/private files excluded from the final package.
+## Completed checks
 
-## Test result
+| Check | Result |
+| --- | --- |
+| Backend pytest suite | 57 passed |
+| Python compilation | Passed |
+| FastAPI startup | Passed |
+| Health endpoint and database connectivity | Passed |
+| Demo bootstrap workflow | Passed |
+| Overview analytics API | Passed |
+| Conversation trace API | Passed |
+| Human ticket update and audit event | Passed |
+| TypeScript type check | Passed |
+| React production build | Passed |
+| GitHub Actions YAML parse | Passed |
+| Docker Compose YAML parse | Passed |
+| Real browser screenshots | 9 included |
+| Forbidden local artifacts in final package | None |
 
-```text
-52 passed
-```
+## Runtime notes
 
-## Fixes applied
-
-1. Fixed `/knowledge/search` route ordering so it is not captured by `/knowledge/{document_id}`.
-2. Expanded account-security detection so messages like "Someone logged into my account without my permission" trigger escalation.
-3. Updated README screenshots and GitHub links.
-4. Added Windows setup/start scripts.
-5. Added GitHub upload guide and verification report.
+- Demo mode runs the full workflow without an Anthropic key or downloaded embedding model.
+- Live AI mode requires `ANTHROPIC_API_KEY` and `DEMO_MODE=false`.
+- Sentence-transformer embeddings are used only on the real retrieval path.
+- CRM, order, and payment integrations are controlled mock services by design; replace their adapters for production systems.
+- Docker was not available in the verification environment, so image definitions were validated and production frontend/backend builds were tested independently. GitHub Actions performs image builds after push.

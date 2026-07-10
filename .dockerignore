@@ -9,3 +9,8 @@ app.db
 tests/
 *.md
 .cache/
+
+frontend/node_modules/
+frontend/dist/
+docs/screenshots/
+*.zip

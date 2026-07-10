@@ -1,56 +1,37 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
 cd /d "%~dp0"
-
-echo ============================================================
-echo Agentic Customer Support Bot - Windows setup
-echo ============================================================
-
 where py >nul 2>nul
-if %errorlevel%==0 (
-    set PYTHON_CMD=py -3.12
-) else (
-    set PYTHON_CMD=python
+if errorlevel 1 (
+  echo Python launcher not found. Install Python 3.12 and enable Add Python to PATH.
+  pause
+  exit /b 1
 )
-
-%PYTHON_CMD% --version
-if %errorlevel% neq 0 (
-    echo Python 3.12 was not found. Install Python 3.12 from python.org and tick "Add Python to PATH".
-    pause
-    exit /b 1
-)
-
-%PYTHON_CMD% -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3,12) else 1)"
-if %errorlevel% neq 0 (
-    echo This project is tested with Python 3.12. Please install Python 3.12 and try again.
-    pause
-    exit /b 1
-)
-
-if not exist .venv (
-    %PYTHON_CMD% -m venv .venv
-)
-
+py -3.12 -m venv .venv
+if errorlevel 1 goto :error
 call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pip install -r dashboard\requirements.txt
-
-if not exist .env (
-    copy .env.example .env
+if errorlevel 1 goto :error
+if not exist .env copy .env.example .env >nul
+where npm >nul 2>nul
+if errorlevel 1 (
+  echo Node.js 22 or newer is required for the React console.
+  pause
+  exit /b 1
 )
-
-set DEMO_MODE=true
-set DATABASE_URL=sqlite:///:memory:
-set PYTHONPATH=%CD%
-pytest -v
-
-if %errorlevel% neq 0 (
-    echo Tests failed. Please copy the error and ask for help.
-    pause
-    exit /b 1
-)
-
+pushd frontend
+call npm install
+if errorlevel 1 goto :error_frontend
+popd
 echo.
-echo Setup complete. Use start_backend.bat, then start_dashboard.bat.
+echo Setup complete.
+echo Run seed_demo.bat once, then start_backend.bat and start_frontend.bat.
 pause
+exit /b 0
+:error_frontend
+popd
+:error
+echo Setup failed. Review the error above.
+pause
+exit /b 1

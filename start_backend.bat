@@ -1,8 +1,10 @@
 @echo off
 cd /d "%~dp0"
+if not exist .venv\Scripts\activate.bat (
+  echo Virtual environment not found. Run setup_windows.bat first.
+  pause
+  exit /b 1
+)
 call .venv\Scripts\activate.bat
-if not exist .env copy .env.example .env
-set PYTHONPATH=%CD%
-set DEMO_MODE=true
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 pause

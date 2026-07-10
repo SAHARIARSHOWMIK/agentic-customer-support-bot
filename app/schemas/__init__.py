@@ -264,6 +264,32 @@ class DashboardMetrics(BaseModel):
 # Health
 # ---------------------------------------------------------------------------
 
+
+
+class DashboardOverview(BaseModel):
+    metrics: DashboardMetrics
+    resolution_rate: float
+    escalation_rate: float
+    tool_success_rate: float
+    open_tickets: int
+    urgent_tickets: int
+    intent_distribution: dict[str, int] = Field(default_factory=dict)
+    risk_distribution: dict[str, int] = Field(default_factory=dict)
+    ticket_status_distribution: dict[str, int] = Field(default_factory=dict)
+    tool_distribution: dict[str, int] = Field(default_factory=dict)
+    recent_activity: list[AuditLogOut] = Field(default_factory=list)
+    recent_conversations: list[ConversationOut] = Field(default_factory=list)
+    recent_tickets: list[TicketOut] = Field(default_factory=list)
+
+
+class ConversationTrace(BaseModel):
+    conversation: ConversationOut
+    messages: list[MessageOut] = Field(default_factory=list)
+    retrievals: list[RetrievalLogOut] = Field(default_factory=list)
+    tool_calls: list[ToolCallOut] = Field(default_factory=list)
+    audit_logs: list[AuditLogOut] = Field(default_factory=list)
+    ticket: Optional[TicketOut] = None
+
 class HealthResponse(BaseModel):
     status: str
     app_name: str

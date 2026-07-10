@@ -1,23 +1,46 @@
-Agentic Customer Support Bot - Windows Run Guide
-================================================
+AGENTIC CUSTOMER SUPPORT BOT — WINDOWS QUICK START
+==================================================
 
-1. Install Python 3.12 from python.org.
-   During installation, tick "Add Python to PATH".
+Requirements
+------------
+1. Python 3.12
+2. Node.js 22 or newer
+3. Internet access during first dependency installation
 
-2. Extract this project folder.
+First-time setup
+----------------
+Double-click:
 
-3. Double-click:
-   setup_windows.bat
+    setup_windows.bat
 
-4. To run the project later:
-   - First double-click start_backend.bat
-   - Then double-click start_dashboard.bat
+This creates .venv, installs Python dependencies, creates .env from
+.env.example, and installs the React frontend dependencies.
 
-5. Open:
-   Dashboard: http://localhost:8501
-   API docs:  http://localhost:8000/docs
+Run the platform
+----------------
+1. Double-click start_backend.bat
+2. Double-click seed_demo.bat once to load showcase data
+3. Double-click start_frontend.bat in a second window
+4. Open http://localhost:5173
 
-6. In the dashboard Home page, click:
-   Load Demo Data Now
+API documentation
+-----------------
+http://localhost:8000/docs
 
-Demo mode is enabled by default, so no Anthropic API key is needed.
+Health endpoint
+---------------
+http://localhost:8000/health
+
+Tests
+-----
+Double-click:
+
+    run_tests.bat
+
+Docker
+------
+Run:
+
+    docker compose up --build
+
+Then open http://localhost:8080
